@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>Cosmo AI — Hash Group of Intelligence</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      height: 100%; margin: 0; padding: 0;
+      background-color: #FFFFFF; color: #111827;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+    .msg-prose p { margin-bottom: 0.6rem; line-height: 1.65; }
+    .msg-prose code.inline-code {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.85em;
+      background: #F3F4F6; color: #1D4ED8; padding: 0.1rem 0.35rem; border-radius: 0.35rem;
+    }
+  </style>
+</head>
+
+<body class="h-full bg-white text-gray-900 antialiased">
+  <div id="app" class="flex h-full w-full relative overflow-hidden">
+    <div id="sidebar-backdrop" class="fixed inset-0 z-30 bg-black/25 hidden"></div>
+
+    <!-- Slide-out Sidebar -->
+    <aside
+      id="sidebar"
+      style="transform: translateX(-100%);"
+      class="fixed inset-y-0 left-0 z-40 w-[82%] max-w-[320px] bg-white border-r border-gray-100 flex flex-col transition-transform duration-200 ease-out shadow-2xl"
+      aria-label="Cosmo AI Sidebar"
+    >
+      <div class="px-5 pt-5 pb-3 flex items-start justify-between gap-2 shrink-0">
+        <div>
+          <h2 class="text-xl font-bold tracking-tight text-gray-900 leading-tight">Cosmo AI</h2>
+          <p class="text-xs font-medium text-gray-500 mt-0.5">by Sadeed Ahmad Hashmi</p>
+          <p class="text-[11px] text-gray-400">Founder · CEO, Hash Group of Intelligence</p>
+          <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-[#EBF3FF] text-[#2563EB] text-[10px] font-semibold">
+            Sun, Dec 20, 2026
+          </span>
+        </div>
+        <button id="sidebar-search-toggle" type="button" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 shrink-0 cursor-pointer" title="Search chats">🔍</button>
+      </div>
+
+      <div id="sidebar-search-bar" class="hidden px-5 pb-2 shrink-0">
+        <div class="flex items-center gap-2 bg-gray-100 rounded-full px-3.5 py-1.5">
+          <input id="sidebar-search-input" type="text" placeholder="Search chats..." class="w-full bg-transparent text-xs text-gray-900 focus:outline-none" />
+          <button id="sidebar-search-clear" type="button" class="text-xs text-gray-400 cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-3 py-2 space-y-1">
+        <nav class="space-y-0.5 text-[15px] font-medium text-gray-800">
+          <button type="button" data-nav="image" class="sidebar-nav-btn w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-left cursor-pointer"><span>🖼️</span><span>Photo Editing Studio</span></button>
+          <button type="button" data-nav="wordpdf" class="sidebar-nav-btn w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-left cursor-pointer"><span>📄</span><span>Word to PDF Studio</span></button>
+          <button type="button" data-nav="cowork" class="sidebar-nav-btn w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-left cursor-pointer"><span>⚡</span><span>Co-Work Studio</span></button>
+          <button type="button" data-nav="settings" class="sidebar-nav-btn w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-left cursor-pointer"><span>⚙️</span><span>Settings &amp; Auth</span></button>
+          <a href="https://penguin-mjd94y.my.canva.site/" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-between gap-3.5 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-left">
+            <span class="flex items-center gap-3.5"><span>🌐</span><span>Explore</span></span>
+            <span class="text-xs text-gray-400">↗</span>
+          </a>
+        </nav>
+        <div class="my-3 border-t border-gray-100"></div>
+        <div id="chat-history-list" class="space-y-1"></div>
+      </div>
+
+      <div class="px-4 py-3.5 border-t border-gray-100 flex items-center justify-between gap-2 shrink-0 bg-white">
+        <button id="sidebar-new-chat-btn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2563EB] text-white text-sm font-semibold cursor-pointer">Chat</button>
+        <button id="sidebar-account-btn" type="button" class="w-10 h-10 rounded-full bg-gray-700 text-white text-xs font-bold flex items-center justify-center overflow-hidden cursor-pointer" title="Sign In / Account">
+          <img id="sidebar-dp-img" class="hidden w-full h-full object-cover" alt="DP" />
+          <span id="sidebar-dp-initials">IN</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col min-w-0 h-full bg-white relative">
+      <header class="h-14 shrink-0 px-4 flex items-center justify-between gap-2 bg-white z-20">
+        <div class="flex items-center gap-2">
+          <button id="menu-toggle-btn" type="button" class="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-800 cursor-pointer" aria-label="Open menu">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="5" y1="8" x2="19" y2="8" /><line x1="5" y1="16" x2="19" y2="16" />
+            </svg>
+          </button>
+          <button id="header-signin-btn" type="button" class="px-3.5 py-1.5 rounded-full bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold cursor-pointer">Sign in</button>
+          <a href="https://penguin-mjd94y.my.canva.site/" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#EBF3FF] text-[#2563EB] text-xs font-semibold">
+            <span>✦ + Cosmo Plus</span>
+          </a>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="header-settings-btn" type="button" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-sm cursor-pointer" title="Settings">⚙️</button>
+          <button id="header-new-chat-btn" type="button" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-700 cursor-pointer" title="New Chat">◌</button>
+        </div>
+      </header>
+
+      <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-sm px-4 py-2 rounded-full border text-xs font-medium shadow-lg" role="status"></div>
+
+      <!-- VIEW 1: CHAT -->
+      <section id="view-chat" class="flex-1 flex flex-col min-h-0 bg-white">
+        <div id="messages-container" class="flex-1 overflow-y-auto px-5 sm:px-6 flex flex-col">
+          <div class="w-full max-w-xl mx-auto flex-1 flex flex-col">
+            <div id="empty-state" class="flex-1 flex flex-col justify-between py-5">
+              <div class="flex flex-col items-center text-center pt-2">
+                <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#EBF3FF] text-[#2563EB] text-[11px] font-semibold mb-3">✦ HASH GROUP OF INTELLIGENCE · Sun, Dec 20, 2026</div>
+                <h1 class="text-[26px] sm:text-3xl font-bold tracking-tight text-gray-900">
+                  What can Cosmo AI help with<span id="greeting-user-suffix"></span>?
+                </h1>
+                <p class="mt-2 text-sm text-gray-500 max-w-sm">Full AI created by <strong>Sadeed Ahmad Hashmi</strong> — Founder of Cosmo AI &amp; CEO of Hash Group of Intelligence.</p>
+                <div id="auth-badge-row" class="mt-2.5 hidden items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-700">
+                  <span id="auth-provider-label">Gmail</span> · <span id="auth-email-label">user@gmail.com</span>
+                </div>
+              </div>
+
+              <!-- One-Time API Key Card -->
+              <div id="one-time-api-card" class="my-4 rounded-3xl bg-[#F2F6FC] border border-blue-100 p-4 sm:p-5 space-y-3 shadow-sm">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-[#2563EB] text-white flex items-center justify-center text-sm font-bold shrink-0">✦</div>
+                    <h2 class="text-[15px] font-bold text-gray-900 leading-snug">OpenRouter API Key (One-Time Setup)</h2>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full bg-white border border-gray-200 text-[10px] font-bold tracking-wide text-gray-600 uppercase shrink-0">Locks Forever</span>
+                </div>
+                <p class="text-xs text-gray-600 leading-relaxed">Enter your OpenRouter API key once below. After saving, this option is permanently removed.</p>
+                <form id="inline-api-form" class="space-y-2.5">
+                  <input id="inline-api-input" type="password" required placeholder="sk-or-v1-..." autocomplete="off" class="w-full rounded-2xl bg-white border border-gray-200 px-4 py-2.5 text-sm focus:outline-none focus:border-[#2563EB]" />
+                  <button type="submit" class="w-full py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold cursor-pointer">Save &amp; Lock Key</button>
+                </form>
+              </div>
+
+              <div class="space-y-1">
+                <button type="button" data-starter="Help me learn something fascinating today." class="starter-row w-full flex items-center gap-3.5 px-3 py-2.5 rounded-2xl hover:bg-gray-50 text-left text-[15px] font-medium text-gray-700 cursor-pointer"><span>🎓</span><span>Learn something</span></button>
+                <button type="button" data-action="image" class="starter-row w-full flex items-center gap-3.5 px-3 py-2.5 rounded-2xl hover:bg-gray-50 text-left text-[15px] font-medium text-gray-700 cursor-pointer"><span>🖼️</span><span>Photo Editing Studio</span></button>
+                <button type="button" data-action="wordpdf" class="starter-row w-full flex items-center gap-3.5 px-3 py-2.5 rounded-2xl hover:bg-gray-50 text-left text-[15px] font-medium text-gray-700 cursor-pointer"><span>📄</span><span>Word to PDF Studio</span></button>
+                <button type="button" data-starter="Use Leo Star Thinking to analyze a complex problem." class="starter-row w-full flex items-center gap-3.5 px-3 py-2.5 rounded-2xl hover:bg-gray-50 text-left text-[15px] font-medium text-gray-700 cursor-pointer"><span>✦</span><span>Leo Star Thinking</span></button>
+              </div>
+            </div>
+            <div id="message-list" class="py-4 space-y-4 hidden"></div>
+          </div>
+        </div>
+
+        <div class="shrink-0 px-4 pb-4 pt-2 bg-white">
+          <div class="w-full max-w-xl mx-auto">
+            <form id="chat-form" class="flex items-center gap-2 rounded-full bg-[#F3F4F6] px-2 py-1.5">
+              <button id="quick-word-btn" type="button" class="w-9 h-9 rounded-full hover:bg-gray-200 flex items-center justify-center text-gray-700 text-lg shrink-0 cursor-pointer" title="Word to PDF">+</button>
+              <input id="prompt-input" type="text" dir="auto" placeholder="Ask Cosmo AI" autocomplete="off" class="flex-1 bg-transparent text-[15px] text-gray-900 placeholder-gray-500 focus:outline-none py-1.5 min-w-0" />
+              <button id="send-btn" type="submit" class="w-10 h-10 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white flex items-center justify-center shrink-0 cursor-pointer">↑</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: PHOTO EDITING STUDIO -->
+      <section id="view-image" class="hidden flex-1 overflow-y-auto bg-gray-50 p-4 sm:p-6">
+        <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-8 rounded-2xl bg-white border border-gray-200 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button type="button" data-back="chat" class="back-btn px-3 py-1.5 rounded-full bg-gray-100 text-xs font-semibold cursor-pointer">← Chat</button>
+                <h2 class="text-base font-bold">Photo Editing Studio</h2>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <label class="px-3 py-1.5 rounded-full bg-[#2563EB] text-white text-xs font-semibold cursor-pointer">Upload<input id="img-upload" type="file" accept="image/*" class="hidden" /></label>
+                <button id="img-export-png" type="button" class="px-3 py-1.5 rounded-full bg-gray-900 text-white text-xs font-semibold cursor-pointer">PNG</button>
+                <button id="img-export-jpg" type="button" class="px-3 py-1.5 rounded-full bg-gray-200 text-gray-900 text-xs font-semibold cursor-pointer">JPG</button>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-gray-100 min-h-[280px] flex items-center justify-center p-2">
+              <canvas id="editor-canvas" class="max-w-full max-h-[400px] rounded-xl bg-white cursor-crosshair"></canvas>
+            </div>
+          </div>
+          <div class="lg:col-span-4 rounded-2xl bg-white border border-gray-200 p-4 space-y-3 text-xs">
+            <h3 class="font-bold text-sm">Adjustments &amp; Tools</h3>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button id="img-rot-r" type="button" class="py-1.5 rounded-xl bg-gray-100 font-semibold cursor-pointer">↻ 90°</button>
+              <button id="img-flip" type="button" class="py-1.5 rounded-xl bg-gray-100 font-semibold cursor-pointer">⇄ Flip</button>
+              <button id="img-brush-toggle" type="button" class="py-1.5 rounded-xl bg-gray-100 font-semibold cursor-pointer">Brush: OFF</button>
+            </div>
+            <label class="flex justify-between"><span>Brightness</span><span id="v-br">100%</span></label>
+            <input id="sl-br" type="range" min="40" max="160" value="100" class="w-full accent-[#2563EB]" />
+            <label class="flex justify-between"><span>Contrast</span><span id="v-co">100%</span></label>
+            <input id="sl-co" type="range" min="40" max="160" value="100" class="w-full accent-[#2563EB]" />
+            <label class="flex justify-between"><span>Saturation</span><span id="v-sa">100%</span></label>
+            <input id="sl-sa" type="range" min="0" max="200" value="100" class="w-full accent-[#2563EB]" />
+            <div class="flex gap-2 pt-2 border-t border-gray-100">
+              <input id="stamp-input" type="text" placeholder="Stamp text..." class="flex-1 rounded-xl bg-gray-100 px-3 py-2 focus:outline-none" />
+              <button id="stamp-btn" type="button" class="px-3.5 rounded-xl bg-gray-900 text-white font-semibold cursor-pointer">Stamp</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: WORD TO PDF STUDIO -->
+      <section id="view-wordpdf" class="hidden flex-1 overflow-y-auto bg-gray-50 p-4 sm:p-6">
+        <div class="max-w-4xl mx-auto rounded-2xl bg-white border border-gray-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button type="button" data-back="chat" class="back-btn px-3 py-1.5 rounded-full bg-gray-100 text-xs font-semibold cursor-pointer">← Chat</button>
+              <h2 class="text-base font-bold">Word to PDF Studio</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="px-3.5 py-2 rounded-full bg-[#2563EB] text-white text-xs font-semibold cursor-pointer">
+                Upload .docx / .txt
+                <input id="wordpdf-upload" type="file" accept=".docx,.txt,.md" class="hidden" />
+              </label>
+              <button id="wordpdf-export" type="button" class="px-4 py-2 rounded-full bg-gray-900 text-white text-xs font-semibold cursor-pointer">Export PDF</button>
+            </div>
+          </div>
+          <input id="wordpdf-title" type="text" placeholder="Document Title" value="Cosmo AI Document" class="w-full rounded-xl bg-gray-100 px-4 py-2.5 text-sm font-medium focus:outline-none" />
+          <textarea id="wordpdf-text" rows="13" placeholder="Upload a .docx/.txt file or paste text here..." class="w-full rounded-2xl bg-gray-50 border border-gray-200 p-4 text-sm focus:outline-none"></textarea>
+        </div>
+      </section>
+
+      <!-- VIEW 4: CO-WORK STUDIO -->
+      <section id="view-cowork" class="hidden flex-1 overflow-y-auto bg-gray-50 p-4 sm:p-6">
+        <div class="max-w-5xl mx-auto space-y-4">
+          <div class="flex items-center justify-between rounded-2xl bg-white border border-gray-200 p-4">
+            <div class="flex items-center gap-2">
+              <button type="button" data-back="chat" class="back-btn px-3 py-1.5 rounded-full bg-gray-100 text-xs font-semibold cursor-pointer">← Chat</button>
+              <h2 class="text-base font-bold">Co-Work Studio</h2>
+            </div>
+            <button id="cowork-run" type="button" class="px-4 py-2 rounded-full bg-[#2563EB] text-white text-xs font-semibold cursor-pointer">▶ Run</button>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <textarea id="cowork-editor" rows="12" class="w-full rounded-2xl bg-white border border-gray-200 p-3 font-mono text-xs">&lt;h1 style="color:#2563EB"&gt;Cosmo Co-Work&lt;/h1&gt;</textarea>
+            <iframe id="cowork-preview" sandbox="allow-scripts" class="w-full min-h-[260px] rounded-2xl border border-gray-200 bg-white"></iframe>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- SIGN-IN MODAL -->
+  <div id="signin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white border border-gray-200 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-gray-900">Sign in to Cosmo AI</h2>
+          <p class="text-xs text-gray-500">Choose Gmail, Outlook, GitHub, or email + DP</p>
+        </div>
+        <button id="close-signin-btn" type="button" class="w-8 h-8 rounded-full bg-gray-100 cursor-pointer">✕</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 text-xs font-semibold">
+        <button type="button" data-provider="Gmail" class="provider-btn py-2.5 rounded-xl border border-[#2563EB] bg-[#EBF3FF] text-[#2563EB] cursor-pointer">Gmail</button>
+        <button type="button" data-provider="Outlook" class="provider-btn py-2.5 rounded-xl border border-gray-200 text-gray-700 cursor-pointer">Outlook</button>
+        <button type="button" data-provider="GitHub" class="provider-btn py-2.5 rounded-xl border border-gray-200 text-gray-700 cursor-pointer">GitHub</button>
+      </div>
+
+      <form id="signin-form" class="space-y-3">
+        <input id="auth-name" type="text" required placeholder="Full Name (e.g., Sadeed Ahmad Hashmi)" class="w-full rounded-xl bg-gray-100 px-3.5 py-2.5 text-sm focus:outline-none" />
+        <input id="auth-email" type="email" required placeholder="name@gmail.com / outlook.com / github" class="w-full rounded-xl bg-gray-100 px-3.5 py-2.5 text-sm focus:outline-none" />
+        <input id="auth-pass" type="password" required minlength="6" placeholder="Passcode (for local SHA-256 lock)" class="w-full rounded-xl bg-gray-100 px-3.5 py-2.5 text-sm focus:outline-none" />
+        <label class="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-200 px-3.5 py-2 text-xs text-gray-600 cursor-pointer">
+          <span>Profile Photo (DP)</span>
+          <span class="font-semibold text-[#2563EB]">Choose Image</span>
+          <input id="auth-dp-file" type="file" accept="image/*" class="hidden" />
+        </label>
+        <button type="submit" class="w-full py-2.5 rounded-full bg-[#2563EB] text-white text-sm font-semibold cursor-pointer">Authorize &amp; Continue</button>
+      </form>
+      <p class="text-[11px] text-gray-400 leading-relaxed">
+        Static single-file mode stores provider identity &amp; SHA-256 session locally; connect Supabase/Firebase Auth for live OAuth token verification.
+      </p>
+    </div>
+  </div>
+
+  <!-- AUTHORIZED SETTINGS MODAL -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white border border-gray-200 p-6 shadow-2xl space-y-4 text-sm">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-gray-900">Authorized Settings</h2>
+        <button id="close-settings-btn" type="button" class="w-8 h-8 rounded-full bg-gray-100 cursor-pointer">✕</button>
+      </div>
+
+      <div class="rounded-2xl bg-gray-50 border border-gray-200 p-3.5 space-y-1 text-xs">
+        <div class="font-semibold text-gray-900">Session Status: <span id="cfg-auth-status" class="text-emerald-600">Guest</span></div>
+        <div class="text-gray-500">API Key Lock: <span id="cfg-key-status" class="font-semibold">Pending</span></div>
+      </div>
+
+      <label class="block space-y-1 text-xs font-medium text-gray-700">
+        <span>OpenRouter Model</span>
+        <select id="cfg-model" class="w-full rounded-xl bg-gray-100 px-3 py-2 text-sm focus:outline-none">
+          <option value="openrouter/auto">Cosmo Auto (openrouter/auto)</option>
+          <option value="anthropic/claude-sonnet-4.6">Claude 4.6 Sonnet</option>
+          <option value="google/gemini-2.5-pro">Gemini 2.5 Pro</option>
+          <option value="openai/gpt-5">GPT-5 Precision</option>
+          <option value="openrouter/free">OpenRouter Free Route</option>
+        </select>
+      </label>
+
+      <label class="flex items-center justify-between rounded-xl border border-gray-200 px-3.5 py-2.5 text-xs font-medium cursor-pointer">
+        <span>Leo Star Thinking</span>
+        <input id="cfg-leo" type="checkbox" checked class="accent-[#2563EB] w-4 h-4" />
+      </label>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="cfg-clear-chats" type="button" class="py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-semibold cursor-pointer">Clear Chats</button>
+        <button id="cfg-signout" type="button" class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+      const STORAGE = {
+        API_KEY: 'cosmo_openrouter_api_key',
+        API_LOCKED: 'cosmo_api_key_locked',
+        CHATS: 'cosmo_clean_chats',
+        AUTH: 'cosmo_clean_auth',
+        MODEL: 'cosmo_clean_model',
+        LEO: 'cosmo_clean_leo',
+      };
+
+      const state = {
+        provider: 'Gmail',
+        dpDataUrl: '',
+        auth: null,
+        chats: [],
+        activeChatId: null,
+        searchQuery: '',
+        modelId: 'openrouter/auto',
+        leo: true,
+        img: null,
+        brush: false,
+        drawing: false,
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      async function sha256(str) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      function toast(msg, err) {
+        const el = $('toast-banner');
+        el.textContent = msg;
+        el.className = 'fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-sm px-4 py-2 rounded-full border text-xs font-medium shadow-lg ' +
+          (err ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-gray-900 border-gray-800 text-white');
+        el.classList.remove('hidden');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function getApiKey() { return (localStorage.getItem(STORAGE.API_KEY) || '').trim(); }
+      function isKeyLocked() { return localStorage.getItem(STORAGE.API_LOCKED) === 'true' && Boolean(getApiKey()); }
+
+      function openSidebar() { $('sidebar').style.transform = 'translateX(0)'; $('sidebar-backdrop').classList.remove('hidden'); }
+      function closeSidebar() { $('sidebar').style.transform = 'translateX(-100%)'; $('sidebar-backdrop').classList.add('hidden'); }
+
+      function switchView(v) {
+        ['chat', 'image', 'wordpdf', 'cowork'].forEach((k) => $('view-' + k).classList.toggle('hidden', k !== v));
+        if (v === 'cowork') $('cowork-preview').srcdoc = $('cowork-editor').value;
+        if (v === 'image' && !state.img) initCanvas();
+      }
+
+      function applyAuthUI() {
+        const a = state.auth;
+        const img = $('sidebar-dp-img'), initEl = $('sidebar-dp-initials');
+        if (a && a.dp) { img.src = a.dp; img.classList.remove('hidden'); initEl.classList.add('hidden'); }
+        else { img.classList.add('hidden'); initEl.classList.remove('hidden'); initEl.textContent = (a?.name || 'IN').slice(0, 2).toUpperCase(); }
+
+        $('greeting-user-suffix').textContent = a ? ', ' + a.name.split(' ')[0] : '';
+        $('header-signin-btn').textContent = a ? a.provider : 'Sign in';
+        const row = $('auth-badge-row');
+        if (a) {
+          row.classList.remove('hidden'); row.classList.add('inline-flex');
+          $('auth-provider-label').textContent = a.provider;
+          $('auth-email-label').textContent = a.email;
+        } else {
+          row.classList.add('hidden'); row.classList.remove('inline-flex');
+        }
+      }
+
+      function loadAll() {
+        try {
+          state.auth = JSON.parse(localStorage.getItem(STORAGE.AUTH) || 'null');
+          state.chats = JSON.parse(localStorage.getItem(STORAGE.CHATS) || '[]');
+          state.modelId = localStorage.getItem(STORAGE.MODEL) || 'openrouter/auto';
+          state.leo = localStorage.getItem(STORAGE.LEO) !== 'false';
+        } catch (e) {}
+      }
+
+      function getChat() { return state.chats.find((c) => c.id === state.activeChatId) || null; }
+
+      function renderHistory() {
+        const wrap = $('chat-history-list');
+        const q = state.searchQuery.trim().toLowerCase();
+        const list = q ? state.chats.filter((c) => c.title.toLowerCase().includes(q)) : state.chats;
+        wrap.innerHTML = list.length ? '' : '<div class="px-3 py-4 text-xs text-gray-400 text-center">No chats yet</div>';
+        list.forEach((c) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'w-full px-3 py-2 rounded-xl hover:bg-gray-50 text-left text-sm font-medium text-gray-800 truncate cursor-pointer';
+          b.textContent = c.title;
+          b.addEventListener('click', () => { state.activeChatId = c.id; renderMessages(); switchView('chat'); closeSidebar(); });
+          wrap.appendChild(b);
+        });
+      }
+
+      function renderMessages() {
+        const chat = getChat(), empty = $('empty-state'), list = $('message-list');
+        if (!chat || !chat.messages.length) { empty.classList.remove('hidden'); list.classList.add('hidden'); return; }
+        empty.classList.add('hidden'); list.classList.remove('hidden'); list.innerHTML = '';
+        chat.messages.forEach((m) => {
+          const d = document.createElement('div');
+          d.className = m.role === 'user' ? 'flex justify-end' : 'flex justify-start';
+          d.innerHTML = `<div class="max-w-[82%] rounded-3xl px-4 py-2.5 text-sm ${m.role === 'user' ? 'bg-[#2563EB] text-white' : 'bg-gray-100 text-gray-900'}">${(m.content || '').replace(/</g, '&lt;')}</div>`;
+          list.appendChild(d);
+        });
+        $('messages-container').scrollTop = $('messages-container').scrollHeight;
+      }
+
+      async function sendChat(text) {
+        const key = getApiKey();
+        if (!key) { toast('Pehle One-Time Setup card mein API key save karein', true); return; }
+        const raw = (text || $('prompt-input').value).trim();
+        if (!raw) return;
+        $('prompt-input').value = '';
+        let chat = getChat();
+        if (!chat) { chat = { id: 'c_' + Date.now(), title: raw.slice(0, 40), messages: [] }; state.chats.unshift(chat); state.activeChatId = chat.id; }
+        chat.messages.push({ role: 'user', content: raw });
+        const ai = { role: 'assistant', content: '' };
+        chat.messages.push(ai);
+        localStorage.setItem(STORAGE.CHATS, JSON.stringify(state.chats));
+        renderHistory(); renderMessages();
+
+        try {
+          const sys = 'You are Cosmo AI created by Sadeed Ahmad Hashmi.' + (state.leo ? ' Use Leo Star Thinking.' : '');
+          const res = await fetch(OPENROUTER_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+            body: JSON.stringify({ model: state.modelId, messages: [{ role: 'system', content: sys }, ...chat.messages.slice(0, -1)], stream: true }),
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const reader = res.body.getReader(), dec = new TextDecoder();
+          let buf = '';
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buf += dec.decode(value, { stream: true });
+            const lines = buf.split('\n'); buf = lines.pop() || '';
+            for (const l of lines) {
+              if (!l.trim().startsWith('data:')) continue;
+              const d = l.trim().slice(5).trim();
+              if (d === '[DONE]') continue;
+              try { const delta = JSON.parse(d).choices?.[0]?.delta?.content; if (delta) { ai.content += delta; renderMessages(); } } catch (e) {}
+            }
+          }
+        } catch (e) { ai.content = 'Error: ' + e.message; }
+        localStorage.setItem(STORAGE.CHATS, JSON.stringify(state.chats));
+        renderMessages();
+      }
+
+      function initCanvas() {
+        const c = $('editor-canvas'), ctx = c.getContext('2d');
+        c.width = 640; c.height = 360;
+        ctx.fillStyle = '#EBF3FF'; ctx.fillRect(0, 0, 640, 360);
+        ctx.fillStyle = '#2563EB'; ctx.font = '700 24px Inter,sans-serif';
+        ctx.fillText('Cosmo Photo Editing Studio', 36, 180);
+        state.img = new Image(); state.img.src = c.toDataURL('image/png');
+      }
+      function renderCanvas() {
+        if (!state.img) return;
+        const c = $('editor-canvas'), ctx = c.getContext('2d');
+        ctx.filter = `brightness(${$('sl-br').value}%) contrast(${$('sl-co').value}%) saturate(${$('sl-sa').value}%)`;
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.drawImage(state.img, 0, 0, c.width, c.height);
+      }
+
+      async function extractDocx(buf) {
+        if (!window.JSZip) return '';
+        const zip = await window.JSZip.loadAsync(buf);
+        const xml = await zip.file('word/document.xml')?.async('string');
+        if (!xml) return '';
+        const doc = new DOMParser().parseFromString(xml, 'application/xml');
+        return Array.from(doc.getElementsByTagNameNS('*', 'p')).map((p) => Array.from(p.getElementsByTagNameNS('*', 't')).map((t) => t.textContent || '').join('')).filter(Boolean).join('\n\n');
+      }
+
+      function init() {
+        loadAll();
+        applyAuthUI();
+        renderHistory();
+        if (isKeyLocked()) $('one-time-api-card')?.remove();
+
+        $('menu-toggle-btn').addEventListener('click', openSidebar);
+        $('sidebar-backdrop').addEventListener('click', closeSidebar);
+        $('sidebar-search-toggle').addEventListener('click', () => $('sidebar-search-bar').classList.toggle('hidden'));
+        $('sidebar-search-input').addEventListener('input', (e) => { state.searchQuery = e.target.value; renderHistory(); });
+        $('sidebar-search-clear').addEventListener('click', () => { state.searchQuery = ''; $('sidebar-search-input').value = ''; renderHistory(); });
+        $('sidebar-new-chat-btn').addEventListener('click', () => { state.activeChatId = null; renderMessages(); switchView('chat'); closeSidebar(); });
+        $('header-new-chat-btn').addEventListener('click', () => { state.activeChatId = null; renderMessages(); switchView('chat'); });
+        $('quick-word-btn').addEventListener('click', () => switchView('wordpdf'));
+
+        document.querySelectorAll('.sidebar-nav-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            closeSidebar();
+            const nav = b.dataset.nav;
+            if (nav === 'settings') openSettings();
+            else switchView(nav);
+          });
+        });
+        document.querySelectorAll('.back-btn').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.back)));
+        document.querySelectorAll('.starter-row').forEach((r) => r.addEventListener('click', () => r.dataset.action ? switchView(r.dataset.action) : sendChat(r.dataset.starter)));
+
+        $('chat-form').addEventListener('submit', (e) => { e.preventDefault(); sendChat(); });
+        $('cowork-run').addEventListener('click', () => { $('cowork-preview').srcdoc = $('cowork-editor').value; });
+
+        $('inline-api-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const k = $('inline-api-input').value.trim();
+          if (!k) return;
+          localStorage.setItem(STORAGE.API_KEY, k);
+          localStorage.setItem(STORAGE.API_LOCKED, 'true');
+          $('one-time-api-card')?.remove();
+          toast('API key saved & locked forever');
+        });
+
+        const openSignin = () => { $('signin-modal').classList.remove('hidden'); $('signin-modal').classList.add('flex'); };
+        $('header-signin-btn').addEventListener('click', openSignin);
+        $('sidebar-account-btn').addEventListener('click', () => { closeSidebar(); openSignin(); });
+        $('close-signin-btn').addEventListener('click', () => { $('signin-modal').classList.add('hidden'); $('signin-modal').classList.remove('flex'); });
+        document.querySelectorAll('.provider-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            state.provider = b.dataset.provider;
+            document.querySelectorAll('.provider-btn').forEach((x) => x.className = 'provider-btn py-2.5 rounded-xl border border-gray-200 text-gray-700 cursor-pointer');
+            b.className = 'provider-btn py-2.5 rounded-xl border border-[#2563EB] bg-[#EBF3FF] text-[#2563EB] cursor-pointer';
+          });
+        });
+        $('auth-dp-file').addEventListener('change', (e) => {
+          const f = e.target.files[0]; if (!f) return;
+          const r = new FileReader(); r.onload = () => { state.dpDataUrl = r.result; toast('DP selected'); }; r.readAsDataURL(f);
+        });
+        $('signin-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const hash = await sha256($('auth-pass').value);
+          state.auth = {
+            provider: state.provider,
+            name: $('auth-name').value.trim(),
+            email: $('auth-email').value.trim(),
+            passHash: hash,
+            dp: state.dpDataUrl || state.auth?.dp || '',
+          };
+          localStorage.setItem(STORAGE.AUTH, JSON.stringify(state.auth));
+          applyAuthUI();
+          $('signin-modal').classList.add('hidden'); $('signin-modal').classList.remove('flex');
+          toast('Signed in with ' + state.provider);
+        });
+
+        function openSettings() {
+          $('cfg-auth-status').textContent = state.auth ? `${state.auth.provider} (${state.auth.email})` : 'Guest';
+          $('cfg-key-status').textContent = isKeyLocked() ? 'Locked Forever' : 'Pending';
+          $('cfg-model').value = state.modelId;
+          $('cfg-leo').checked = state.leo;
+          $('settings-modal').classList.remove('hidden'); $('settings-modal').classList.add('flex');
+        }
+        $('header-settings-btn').addEventListener('click', openSettings);
+        $('close-settings-btn').addEventListener('click', () => { $('settings-modal').classList.add('hidden'); $('settings-modal').classList.remove('flex'); });
+        $('cfg-model').addEventListener('change', (e) => { state.modelId = e.target.value; localStorage.setItem(STORAGE.MODEL, state.modelId); });
+        $('cfg-leo').addEventListener('change', (e) => { state.leo = e.target.checked; localStorage.setItem(STORAGE.LEO, String(state.leo)); });
+        $('cfg-clear-chats').addEventListener('click', () => { state.chats = []; state.activeChatId = null; localStorage.removeItem(STORAGE.CHATS); renderHistory(); renderMessages(); toast('Chats cleared'); });
+        $('cfg-signout').addEventListener('click', () => { state.auth = null; localStorage.removeItem(STORAGE.AUTH); applyAuthUI(); $('settings-modal').classList.add('hidden'); $('settings-modal').classList.remove('flex'); toast('Signed out'); });
+
+        $('img-upload').addEventListener('change', (e) => {
+          const f = e.target.files[0]; if (!f) return;
+          const r = new FileReader();
+          r.onload = () => { const img = new Image(); img.onload = () => { state.img = img; renderCanvas(); }; img.src = r.result; };
+          r.readAsDataURL(f);
+        });
+        ['sl-br', 'sl-co', 'sl-sa'].forEach((id) => $(id).addEventListener('input', () => {
+          $('v-br').textContent = $('sl-br').value + '%';
+          $('v-co').textContent = $('sl-co').value + '%';
+          $('v-sa').textContent = $('sl-sa').value + '%';
+          renderCanvas();
+        }));
+        $('img-rot-r').addEventListener('click', () => {
+          if (!state.img) return;
+          const c = $('editor-canvas'), t = document.createElement('canvas');
+          t.width = c.height; t.height = c.width;
+          const tx = t.getContext('2d'); tx.translate(t.width / 2, t.height / 2); tx.rotate(Math.PI / 2); tx.drawImage(c, -c.width / 2, -c.height / 2);
+          state.img = new Image(); state.img.onload = () => { c.width = state.img.width; c.height = state.img.height; c.getContext('2d').drawImage(state.img, 0, 0); };
+          state.img.src = t.toDataURL('image/png');
+        });
+        $('img-flip').addEventListener('click', () => {
+          const c = $('editor-canvas'), ctx = c.getContext('2d'), t = document.createElement('canvas');
+          t.width = c.width; t.height = c.height; t.getContext('2d').drawImage(c, 0, 0);
+          ctx.save(); ctx.scale(-1, 1); ctx.drawImage(t, -c.width, 0); ctx.restore();
+        });
+        $('img-brush-toggle').addEventListener('click', () => {
+          state.brush = !state.brush;
+          $('img-brush-toggle').textContent = 'Brush: ' + (state.brush ? 'ON' : 'OFF');
+        });
+        const cv = $('editor-canvas');
+        cv.addEventListener('mousedown', (e) => { if (!state.brush) return; state.drawing = true; const r = cv.getBoundingClientRect(); const ctx = cv.getContext('2d'); ctx.beginPath(); ctx.moveTo((e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height); });
+        cv.addEventListener('mousemove', (e) => { if (!state.drawing) return; const r = cv.getBoundingClientRect(); const ctx = cv.getContext('2d'); ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.strokeStyle = '#2563EB'; ctx.lineTo((e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height); ctx.stroke(); });
+        window.addEventListener('mouseup', () => { state.drawing = false; });
+        $('stamp-btn').addEventListener('click', () => {
+          const txt = $('stamp-input').value.trim(); if (!txt) return;
+          const ctx = cv.getContext('2d'); ctx.font = '700 24px Inter,sans-serif'; ctx.fillStyle = '#2563EB'; ctx.fillText(txt, 28, 56);
+        });
+        $('img-export-png').addEventListener('click', () => { const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'cosmo-edit.png'; a.click(); });
+        $('img-export-jpg').addEventListener('click', () => { const a = document.createElement('a'); a.href = cv.toDataURL('image/jpeg', 0.92); a.download = 'cosmo-edit.jpg'; a.click(); });
+
+        $('wordpdf-upload').addEventListener('change', async (e) => {
+          const f = e.target.files[0]; if (!f) return;
+          $('wordpdf-title').value = f.name.replace(/\.(docx|txt|md)$/i, '');
+          $('wordpdf-text').value = f.name.toLowerCase().endsWith('.docx') ? await extractDocx(await f.arrayBuffer()) : await f.text();
+          toast('Loaded ' + f.name);
+        });
+        $('wordpdf-export').addEventListener('click', () => {
+          if (!window.jspdf?.jsPDF) return toast('jsPDF not loaded', true);
+          const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
+          doc.setFontSize(14); doc.text($('wordpdf-title').value || 'Document', 40, 50);
+          doc.setFontSize(10);
+          const lines = doc.splitTextToSize($('wordpdf-text').value || '', 515);
+          let y = 80;
+          for (const l of lines) { if (y > 780) { doc.addPage(); y = 50; } doc.text(l, 40, y); y += 15; }
+          doc.save('cosmo-word-export.pdf');
+          toast('PDF exported');
+        });
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
+  </script>
+</body>
+</html>
